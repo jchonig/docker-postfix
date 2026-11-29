@@ -1,4 +1,4 @@
-From lsiobase/alpine:3.23
+FROM lsiobase/alpine:3.23
 
 ENV \
 	USE_SASL= \
@@ -19,6 +19,8 @@ COPY root /
 
 # Set up
 RUN \
+    echo "*** Upgrade base image packages ****" && \
+    apk upgrade --no-cache && \
     echo "*** Install required packages ****" && \
     apk add --no-cache postfix \
         postfix-doc \
