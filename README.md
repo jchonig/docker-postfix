@@ -38,8 +38,8 @@ services:
     volumes:
       - </path/to/appdata/config>:/config
       - data:/data
-    port:
-      - 25
+    ports:
+      - "25:25"
     restart: unless-stopped
 
 volumes:
@@ -122,6 +122,20 @@ volumes:
 - Aliases are stored in `/config/aliases`
   - If this file does not exist the default postfix file is copied to it
   - When this file is updated, `newaliases` is run
+
+## Updates and security
+
+- [Renovate](https://docs.renovatebot.com) opens pull requests for new
+  `lsiobase/alpine` images (pinned by digest, so each rebuild of it is
+  a pull request) and GitHub Actions versions. CI builds those pull
+  requests but doesn't publish an image for Renovate's branches.
+- The weekly build only builds and pushes when the published image has
+  Alpine package updates. Run the Build and Push workflow by hand with
+  `force` to rebuild anyway.
+- A scan runs [Trivy](https://trivy.dev) daily, and after each build
+  from `main`, on the published image, and reports fixable HIGH and
+  CRITICAL vulnerabilities in the repository's Security tab. The scan
+  fails while any are found.
 
 ## TODO
 
