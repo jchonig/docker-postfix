@@ -60,16 +60,51 @@ jobs:
               echo "changed=false" >> "${GITHUB_OUTPUT}"
           fi
 
+  # Tag the image with the Postfix version it contains, both in full
+  # (3.11.8) and as a major.minor series (3.11). The version is the one
+  # apk would install from the Dockerfile's pinned base image.
+  get-version:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      series: ${{ steps.version.outputs.series }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Get the Postfix version
+        id: version
+        run: |
+          base=$(awk '/^FROM/ {print $2; exit}' Dockerfile)
+          raw=$(docker run --rm --platform linux/amd64 --entrypoint /bin/sh "${base}" \
+                    -c 'apk update -q > /dev/null && apk search -e postfix' | head -1)
+          # postfix-3.11.8-r0 -> 3.11.8
+          version=${raw#postfix-}
+          version=${version%-r*}
+          if [[ ! ${version} =~ ^[0-9]+\.[0-9]+(\.[0-9]+)*$ ]]; then
+              echo "Unexpected Postfix version '${version}'"
+              exit 1
+          fi
+          IFS=. read -r major minor _ <<< "${version}"
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+          echo "series=${major}.${minor}" >> "${GITHUB_OUTPUT}"
+          echo "Postfix ${version}, series ${major}.${minor}"
+
   # Pushes to Renovate's branches don't publish a branch image; the
   # pull request run still builds the image without pushing it.
   build:
-    needs: check
+    needs: [check, get-version]
     if: >-
       needs.check.outputs.changed == 'true' &&
       !(github.event_name == 'push' && startsWith(github.ref, 'refs/heads/renovate/'))
     uses: jchonig/workflows/.github/workflows/docker-build.yml@main
     with:
       image_name: postfix
+      tags: |
+        type=ref,event=branch
+        type=raw,value=latest,enable={{is_default_branch}}
+        type=raw,value=${{ needs.get-version.outputs.version }},enable={{is_default_branch}}
+        type=raw,value=${{ needs.get-version.outputs.series }},enable={{is_default_branch}}
     secrets:
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
