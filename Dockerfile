@@ -15,7 +15,7 @@ ENV \
 	RELAYHOST=
 
 # Add configuration files
-COPY root /
+COPY --chmod=u=rwX,go=rX root /
 
 # Set up
 RUN \
