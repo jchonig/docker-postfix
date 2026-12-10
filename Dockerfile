@@ -1,4 +1,4 @@
-FROM lsiobase/alpine:3.23@sha256:1a693c8d9057a3a8d01711c0d89f5d53c26fbd4497ace71fd6c9cdeee2fcb6f1
+FROM lsiobase/alpine:3.25@sha256:76d42714c745a8f4c6592ca6f714bb82978488f57801219d264ff060b2a137c7
 
 ENV \
 	USE_SASL= \
