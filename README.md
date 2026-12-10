@@ -5,6 +5,14 @@ relay to the outside world.
 
 Image hosted at: `ghcr.io/jchonig/postfix`
 
+Tags:
+
+- `latest`: the newest build.
+- `3.11.8`: the newest build with that Postfix version.
+- `3.11`: the newest build in that Postfix series. Pin this to
+  get rebuilds and fixes without moving to a new Postfix series,
+  which can need configuration changes.
+
 Optionally authenticate incoming connections with SASL
 
 ## Usage
